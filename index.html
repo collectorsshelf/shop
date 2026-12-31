@@ -436,15 +436,29 @@ body.recommended.how-open .how{display:grid}
   body.recommended nav{padding:.6rem .8rem .05rem;gap:.35rem}
   body.recommended nav button{min-height:2.2rem;padding:.2rem .6rem;font-size:.92rem}
   /* Phone: top subjects only, the rest behind "More subjects".
-     Twelve chips (All books, New arrivals and the ten largest
-     subjects, short ones like Māori and Art included) packed
-     tighter so they fill the row gaps instead of leaving them
-     (Leroy, 31 Dec 2026). Removing the count statement line
-     below frees the extra row, so the first books still peek
-     into the bottom of the opening screen as a scroll cue.
-     The active subject always stays visible. */
-  body.recommended nav:not(.subjects-open) button:nth-child(n+13):not(.active):not(#subjectsToggle){display:none}
-  body.recommended #subjectsToggle{display:inline-block;border-style:dashed}
+     Fourteen chips (All books, New arrivals and the twelve
+     largest subjects) packed tighter so they fill the row gaps
+     instead of leaving them (Leroy, 31 Dec 2026). The two
+     extra places bring in NZ general history alongside
+     Biography — both critical subjects Leroy wants showing
+     without tapping More — plus Hunting & fishing. Removing
+     the count statement line below frees the extra row, so
+     the first books still peek into the bottom of the opening
+     screen as a scroll cue. The active subject always stays
+     visible. */
+  body.recommended nav:not(.subjects-open) button:nth-child(n+15):not(.active):not(#subjectsToggle){display:none}
+  /* More subjects stands out from the subject chips (Leroy,
+     31 Dec 2026): a few shades darker all round — deep
+     antique-gold writing on the darker parchment, a solid
+     two-pixel gold border instead of the chips' pale line —
+     so buyers notice there are more subjects to open. */
+  body.recommended #subjectsToggle{display:inline-block;
+    background:var(--card2);color:var(--gold-text);
+    border:2px solid var(--gold);font-weight:700;
+    padding:.14rem .68rem;box-shadow:inset 0 0 0 1px var(--paper)}
+  body.recommended #subjectsToggle:hover,
+  body.recommended #subjectsToggle:focus-visible{
+    border-color:var(--gold-text);color:var(--ink)}
   /* Wrap stays on so the status message (#discountMsg, full
      width) drops to its own line instead of squeezing the
      code box into a narrow column beside it. */
