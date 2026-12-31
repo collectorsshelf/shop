@@ -811,7 +811,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
 <body class="recommended">
 
 <div class="announce"><div><strong>Free NZ shipping on orders of $150 and above</strong></div>
-  <div>We combine shipping on multiple books — $1 per extra similar-size book · Christchurch pickup ·
+  <div>We combine shipping on multiple books — $1 per extra similar-size book</div>
+  <div>Christchurch pickup available on arrangement ·
   <button type="button" class="linklike" data-want-general>Looking for a book?</button> ·
   <a href="#bookList">Join our book list</a></div></div>
 
@@ -5037,7 +5038,7 @@ $("wantCopy").addEventListener("click", function(){
     '<span class="stat"><b>' + BOOKS.filter(function(b){ return !isSold(b); }).length +
       "</b> items in stock</span>" +
     '<span class="stat"><b>' + Object.keys(subjects).length + "</b> subjects</span>" +
-    '<span class="stat"><b>Free NZ shipping</b> on orders of $150 and above · We combine shipping on multiple books — $1 per extra similar-size book · Christchurch pickup</span>';
+    '<span class="stat"><b>Free NZ shipping</b> on orders of $150 and above · We combine shipping on multiple books — $1 per extra similar-size book · Christchurch pickup available on arrangement</span>';
   // Matches the Books-with-photos view this button opens from
   // All books: available books with photos, curios excluded.
   $("photosCount").textContent = BOOKS.filter(function(b){
