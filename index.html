@@ -552,6 +552,22 @@ body.recommended .sub{text-align:center;max-width:100%;line-height:1.18}
 footer .foot-sub{display:block;font-family:var(--font-display);
   font-style:italic;font-size:1.12rem;line-height:1.25;
   color:var(--gold);margin:.1rem 0 .2rem}
+/* Footer information in small titled sections (31 Dec 2026,
+   Leroy: too much information in one hit at the very bottom).
+   Same words as before, broken up under wee titles so each
+   point can be read on its own. */
+.foot-grid{display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));
+  gap:1.5rem 2.2rem;max-width:68rem;margin:1.7rem auto 0;
+  text-align:left}
+.foot-grid section{margin:0}
+.foot-grid h3{font-family:var(--font-display);font-weight:400;
+  font-size:1.28rem;line-height:1.3;color:var(--gold);
+  margin:0 0 .35rem}
+.foot-grid p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){
+  .foot-grid h3{color:var(--gold-bright)}
+}
 
 /* Join our book list (29 Dec 2026, Leroy's loyalty idea):
    buyers leave their name, email and the subjects they collect,
@@ -1016,15 +1032,44 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
 <footer>
   The Collector’s Shelf
   <span class="foot-sub"><span class="sub-line">Hand-selected Books on NZ History, </span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></span>
-  Prices NZD<br>
-  Standard book $8 urban / $12 rural, larger books quoted on enquiry<br>
-  We combine shipping on multiple books, up to five, at $1 extra per additional book of a similar size, and shipping is free on orders of $150 and above. Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made.<br>
-  Remote / offshore-island addresses may incur an additional delivery charge, confirmed before payment<br>
-  Christchurch pickup welcome<br>
-  Enquiries: hello@collectorsshelf.co.nz — or tap <em>Enquire</em> on any book<br>
-  Looking for a book? <button type="button" class="linklike" data-want-general>Send a want request</button> — title, author or subject<br>
-  <a href="#bookList">Join our book list</a> for first choice on new arrivals in the subjects you collect<br>
-  556 items in stock — 499 books, plus collectibles, hobbies and DVDs &amp; media under their own categories above. Real photos on every available item (4,348 full-size photos) — click or tap any item to see them all.
+  <div class="foot-grid">
+    <section>
+      <h3>Prices</h3>
+      <p>Prices NZD. Standard book $8 urban / $12 rural, larger books quoted on enquiry.</p>
+    </section>
+    <section>
+      <h3>Free shipping</h3>
+      <p>Shipping is free on orders of $150 and above.</p>
+    </section>
+    <section>
+      <h3>We combine shipping</h3>
+      <p>We combine shipping on multiple books, up to five, at $1 extra per additional book of a similar size. Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made.</p>
+    </section>
+    <section>
+      <h3>Payment</h3>
+      <p>Remote / offshore-island addresses may incur an additional delivery charge, confirmed before payment.</p>
+    </section>
+    <section>
+      <h3>Pickup</h3>
+      <p>Christchurch pickup welcome.</p>
+    </section>
+    <section>
+      <h3>Ordering</h3>
+      <p>Enquiries: hello@collectorsshelf.co.nz — or tap <em>Enquire</em> on any book.</p>
+    </section>
+    <section>
+      <h3>Looking for a book?</h3>
+      <p><button type="button" class="linklike" data-want-general>Send a want request</button> — title, author or subject.</p>
+    </section>
+    <section>
+      <h3>Join our book list</h3>
+      <p><a href="#bookList">Join our book list</a> for first choice on new arrivals in the subjects you collect.</p>
+    </section>
+    <section>
+      <h3>On the shelf</h3>
+      <p>556 items in stock — 499 books, plus collectibles, hobbies and DVDs &amp; media under their own categories above. Real photos on every available item (4,348 full-size photos) — click or tap any item to see them all.</p>
+    </section>
+  </div>
 </footer>
 
 <div id="modal" hidden>
