@@ -410,8 +410,8 @@ body.recommended .discount-box{background:var(--paper);padding:.38rem 1rem;
 body.recommended .discount-box label{font-size:.92rem}
 body.recommended #discount{min-height:2.3rem;font-size:.95rem;flex-basis:150px}
 body.recommended #applyDiscount{min-height:2.3rem;font-size:.95rem;padding:.3rem .9rem}
-body.recommended nav{padding:.75rem 1rem .1rem;gap:.4rem}
-body.recommended nav button{min-height:2.35rem;padding:.25rem .72rem;font-size:.98rem}
+body.recommended nav{padding:.7rem .8rem .1rem;gap:.3rem}
+body.recommended nav button{min-height:2.25rem;padding:.2rem .55rem;font-size:.95rem}
 body.recommended main section{margin-top:1rem}
 body.recommended h2{font-size:1.5rem}
 body.recommended .count{margin:.35rem 0 .75rem}
@@ -436,12 +436,14 @@ body.recommended.how-open .how{display:grid}
   body.recommended nav{padding:.6rem .8rem .05rem;gap:.35rem}
   body.recommended nav button{min-height:2.2rem;padding:.2rem .6rem;font-size:.92rem}
   /* Phone: top subjects only, the rest behind "More subjects".
-     Eight chips (All books, New arrivals and the six largest
-     subjects) make about four rows — one row more than before
-     (Leroy, 31 Dec 2026) — with the first books still peeking
+     Twelve chips (All books, New arrivals and the ten largest
+     subjects, short ones like Māori and Art included) packed
+     tighter so they fill the row gaps instead of leaving them
+     (Leroy, 31 Dec 2026). Removing the count statement line
+     below frees the extra row, so the first books still peek
      into the bottom of the opening screen as a scroll cue.
      The active subject always stays visible. */
-  body.recommended nav:not(.subjects-open) button:nth-child(n+9):not(.active):not(#subjectsToggle){display:none}
+  body.recommended nav:not(.subjects-open) button:nth-child(n+13):not(.active):not(#subjectsToggle){display:none}
   body.recommended #subjectsToggle{display:inline-block;border-style:dashed}
   /* Wrap stays on so the status message (#discountMsg, full
      width) drops to its own line instead of squeezing the
@@ -709,6 +711,7 @@ body.recommended .tools{padding:.6rem 1rem}
 body.recommended nav{padding:.55rem 1rem .05rem}
 body.recommended main section{margin-top:.8rem}
 body.recommended .count{margin:.3rem 0 .6rem}
+.count:empty{display:none}
 #discountSection{scroll-margin-top:8rem}
 body.recommended .discount-box{background:var(--tools-bg);
   border:1px solid var(--gold);border-radius:10px;
@@ -725,7 +728,7 @@ body.recommended #applyDiscount{min-height:2.6rem;font-size:1.05rem;
   body.recommended header{padding:.7rem 1rem .55rem}
   body.recommended h1{font-size:3rem}
   body.recommended .tools{padding:.5rem 1rem}
-  body.recommended nav button{min-height:2.25rem;padding:.2rem .65rem}
+  body.recommended nav button{min-height:2.2rem;padding:.18rem .52rem}
 }
 @media (max-width:560px){
   body.recommended .announce{padding:.34rem .7rem;line-height:1.38}
@@ -739,9 +742,9 @@ body.recommended #applyDiscount{min-height:2.6rem;font-size:1.05rem;
   body.recommended #clearSearch{min-height:2.85rem}
   body.recommended .tools-side .btn{min-height:2.3rem;
     padding:.3rem .75rem;font-size:.95rem}
-  body.recommended nav{padding:.5rem .8rem .05rem;gap:.35rem}
-  body.recommended nav button{min-height:2.15rem;
-    padding:.18rem .58rem;font-size:.93rem}
+  body.recommended nav{padding:.45rem .6rem .05rem;gap:.28rem}
+  body.recommended nav button{min-height:2.05rem;
+    padding:.14rem .48rem;font-size:.9rem}
   body.recommended main section{margin-top:.65rem}
   body.recommended h2{font-size:1.45rem}
   body.recommended .section-head{padding-bottom:.25rem}
@@ -3746,7 +3749,10 @@ function applyView(){
     : (area ? LOCAL_HISTORY + " — " + area
     : (subject === "All" ? "All books" : subjectLabel(subject))));
   var soldInView = view.filter(isSold).length;
-  $("count").textContent = descView.length || !view.length
+  // No statement line on the opening All books view (Leroy,
+  // 31 Dec 2026): the title already says it is a mixture.
+  $("count").textContent = descView.length || !view.length ||
+      (!q && subject === "All" && !savedOnly)
     ? ""
     : savedOnly
     ? view.length + " saved book" + (view.length === 1 ? "" : "s") +
@@ -3757,11 +3763,9 @@ function applyView(){
       (q ? ' matching "' + q + '"' +
         (subject !== "All" || area ? " — searching the whole shelf" : "") : "") +
       (!q && subject === NEW_ARRIVALS ? ", newest first" : "") +
-      (!q && subject === "All" && !savedOnly
-        ? " — a mix from across the shelf, Local history first" : "") +
       (soldInView ? " — " + (view.length - soldInView) + " available, " +
         soldInView + " sold" : "") +
-      (!q && (subject === "All" || subject === NEW_ARRIVALS)
+      (!q && subject === NEW_ARRIVALS
         ? " · Collectibles, Hobbies and DVDs & media are under their own categories above"
         : "");
   $("empty").hidden = view.length > 0 || descView.length > 0;
