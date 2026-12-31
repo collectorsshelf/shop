@@ -911,7 +911,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
         <div><label for="savedEmail">Your email</label>
           <input id="savedEmail" type="email" autocomplete="email" placeholder="you@example.co.nz"></div>
         <div class="wide"><label for="savedDelivery">Delivery address / postcode, or “pickup” (optional)</label>
-          <input id="savedDelivery" type="text" autocomplete="street-address" placeholder="e.g. 12 Example Street, Christchurch 8011 — or pickup"></div>
+          <input id="savedDelivery" name="savedDelivery" class="addy-line1" type="text" autocomplete="street-address" placeholder="e.g. 12 Example Street, Christchurch 8011 — or pickup"></div>
       </div>
       <div class="saved-enquiry-actions">
         <button class="btn" id="savedSend" type="submit">Send enquiry</button>
@@ -2986,7 +2986,7 @@ function enquiryFormHtml(b){
         '<div id="enquiryDeliveryWrap"' +
           (choice === "Christchurch pickup" ? " hidden" : "") +
           '><label for="enquiryDelivery">Delivery address / postcode (optional)</label>' +
-          '<input id="enquiryDelivery" type="text" autocomplete="street-address" ' +
+          '<input id="enquiryDelivery" name="enquiryDelivery" class="addy-2-line1" type="text" autocomplete="street-address" ' +
             'placeholder="e.g. 12 Example Street, Christchurch 8011" value="' +
             esc(delivery) + '"></div>') +
       '<div class="wide"><label for="enquiryMessage">Your message (optional)</label>' +
@@ -5116,5 +5116,6 @@ $("wantCopy").addEventListener("click", function(){
   setTimeout(function(){ BOOKS.forEach(searchIndex); }, 50);
 })();
 </script>
+<script src="https://www.addysolutions.com/address-lookup/1.6.3/js/addy.min.js?nzKey=332cee44bfee4ca08ba73b8a1ff08b83&country=nz&loadcss=true" async defer></script>
 </body>
 </html>
