@@ -818,7 +818,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
 <header>
   <div class="eyebrow">Christchurch · Canterbury · New Zealand</div>
   <h1>The Collector’s Shelf</h1>
-  <p class="sub"><span class="sub-line">Hand-selected Books on NZ History,</span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></p>
+  <p class="sub"><span class="sub-line">Hand-selected Books on NZ History, </span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></p>
   <p class="note"><strong>Enquire on any book.</strong> <strong>Free NZ shipping on orders over $150.</strong>
   Combined shipping on multiple books, always. Standard book $8 urban / $12 rural;
   larger books quoted on enquiry. Remote and offshore-island addresses (such as
@@ -891,7 +891,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
       </div>
       <p id="savedSendMsg" class="msg" role="status"></p>
       <p class="saved-enquiry-fine">Sending goes to
-        hamandgordo@gmail.com. If this page can’t send it
+        hello@collectorsshelf.co.nz. If this page can’t send it
         directly, a ready-to-send email appears instead — just
         press Send there.</p>
     </form>
@@ -955,7 +955,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
         </div>
         <p id="wantMsg" class="msg" role="status"></p>
         <p class="want-fine">Sending goes to
-        hamandgordo@gmail.com, and we’ll reply to your email
+        hello@collectorsshelf.co.nz, and we’ll reply to your email
         address. If this page can’t send it directly, a
         ready-to-send email appears instead — just press Send
         there.</p>
@@ -992,7 +992,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
         </div>
         <p id="joinMsg" class="msg" role="status"></p>
         <p class="join-fine">Joining sends to
-        hamandgordo@gmail.com, and we’ll reply to your email
+        hello@collectorsshelf.co.nz, and we’ll reply to your email
         address. If this page can’t send it directly, a
         ready-to-send email appears instead — just press Send
         there.</p>
@@ -1003,12 +1003,12 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
 
 <footer>
   The Collector’s Shelf
-  <span class="foot-sub"><span class="sub-line">Hand-selected Books on NZ History,</span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></span>
+  <span class="foot-sub"><span class="sub-line">Hand-selected Books on NZ History, </span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></span>
   Prices NZD · <strong>Free NZ shipping on orders over $150</strong><br>
   Standard book $8 urban / $12 rural, larger books quoted on enquiry<br>
   Remote / offshore-island addresses may incur an additional delivery charge, confirmed before payment<br>
   Combined shipping on multiple books, always · Christchurch pickup welcome<br>
-  Enquiries: hamandgordo@gmail.com — or tap <em>Enquire</em> on any book<br>
+  Enquiries: hello@collectorsshelf.co.nz — or tap <em>Enquire</em> on any book<br>
   Looking for a book? <button type="button" class="linklike" data-want-general>Send a want request</button> — title, author or subject<br>
   <a href="#bookList">Join our book list</a> for first choice on new arrivals in the subjects you collect<br>
   556 items in stock — 499 books, plus collectibles, hobbies and DVDs &amp; media under their own categories above. Real photos on every available item (4,348 full-size photos) — click or tap any item to see them all.
@@ -1027,7 +1027,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
 <script>
 // The Collector’s Shelf prototype — original code, built for Leroy Parker, Dec 2026.
 // Catalogue data embedded from the master stock list (25 Dec 2026).
-var ENQUIRY_EMAIL = "hamandgordo@gmail.com";
+var ENQUIRY_EMAIL = "hello@collectorsshelf.co.nz";
 // Single-book enquiries, saved-list enquiries, book-list joins
 // and want requests
 // send straight to the shop email through Web3Forms, so buyers
@@ -1037,8 +1037,8 @@ var ENQUIRY_EMAIL = "hamandgordo@gmail.com";
 // then failed his join test — Web3Forms replaced it the same
 // night). The buyer's email rides along as the reply-to, so
 // answering is just Reply in the shop inbox. The access key is
-// Web3Forms' public form key for hamandgordo@gmail.com; it only
-// routes submissions to that inbox.
+// Web3Forms' public form key; it routes submissions to the
+// shop Gmail inbox behind hello@collectorsshelf.co.nz forwarding.
 var WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 var WEB3FORMS_ACCESS_KEY = "1d322bd7-2fa8-4a05-88c3-b14fd4b67a16";
 function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
@@ -1056,7 +1056,7 @@ function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 // page is allowed to fetch), and if that is blocked, the
 // buyer immediately gets a ready-to-send email instead —
 // Gmail, their own email app, or copy — all prefilled to
-// hamandgordo@gmail.com with subject and details, so the
+// hello@collectorsshelf.co.nz with subject and details, so the
 // enquiry still reaches the shop with one tap on Send in
 // their email. After the first blocked attempt, later sends
 // in the same visit go straight to that fallback instead of
@@ -1974,7 +1974,8 @@ function isNewArrival(b){
 // The froggy2 five (sold 23 Dec 2026) plus Manawatu History
 // (fixed-price offer accepted 24 Dec 2026).
 var SOLD_CODES = ["PR561157450", "PR360178521", "PR561157452",
-  "PR561157442", "PR360178530", "PR360178531"];
+  "PR561157442", "PR360178530", "PR360178531",
+  "PR360178499", "PR2026121903", "NB2026122103", "RB2026122008"]; // Behold the Moon, Tuhua/Game Fishing, Otaki, Antiques Dictionary - sold, marked 31 Dec 2026
 function isSold(b){ return SOLD_CODES.indexOf(b.code) !== -1; }
 // All books (Leroy, 26 Dec 2026): browsing the full catalogue
 // and New arrivals shows books only. The curio categories —
