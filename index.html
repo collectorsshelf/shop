@@ -436,16 +436,14 @@ body.recommended.how-open .how{display:grid}
   body.recommended nav{padding:.6rem .8rem .05rem;gap:.35rem}
   body.recommended nav button{min-height:2.2rem;padding:.2rem .6rem;font-size:.92rem}
   /* Phone: top subjects only, the rest behind "More subjects".
-     Fourteen chips (All books, New arrivals and the twelve
-     largest subjects) packed tighter so they fill the row gaps
-     instead of leaving them (Leroy, 31 Dec 2026). The two
-     extra places bring in NZ general history alongside
-     Biography — both critical subjects Leroy wants showing
-     without tapping More — plus Hunting & fishing. Removing
-     the count statement line below frees the extra row, so
-     the first books still peek into the bottom of the opening
-     screen as a scroll cue. The active subject always stays
-     visible. */
+     Fourteen chips (All books, New arrivals and twelve book
+     subjects — books first, Leroy 31 Dec 2026; see
+     SUBJECT_ORDER in buildSubjects) packed tighter so they
+     fill the row gaps instead of leaving them. Collectibles
+     and Hobbies sit behind More subjects: it is a bookshop,
+     books at the top, the rest below. The first books still
+     peek into the bottom of the opening screen as a scroll
+     cue. The active subject always stays visible. */
   body.recommended nav:not(.subjects-open) button:nth-child(n+15):not(.active):not(#subjectsToggle){display:none}
   /* More subjects stands out from the subject chips (Leroy,
      31 Dec 2026): a few shades darker all round — deep
@@ -3840,7 +3838,25 @@ function buildSubjects(){
     if (!isCurio(b)) availableBooks++;
     if (isNewArrival(b) && !isCurio(b)) newArrivals++;
   });
-  var names = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; });
+  // Books first (Leroy, 31 Dec 2026): the visible chips are
+  // book subjects in this order; Collectibles and Hobbies sit
+  // behind "More subjects" — it is a bookshop, books at the
+  // top, the rest below. Any subject not listed here follows
+  // in count order, before the curio categories.
+  var SUBJECT_ORDER = ["Local history", "Maori",
+    "NZ general history", "Biography", "Military",
+    "Motor sport related", "Art", "Sport and Hunting",
+    "Maritime & aviation", "Hunting & fishing",
+    "Family history", "Railways & transport",
+    "Motoring manuals & magazines",
+    "World & miscellaneous history",
+    "Collectibles", "Hobbies", "DVDs & media"];
+  var names = Object.keys(counts).sort(function(a, b){
+    var ia = SUBJECT_ORDER.indexOf(a), ib = SUBJECT_ORDER.indexOf(b);
+    if (ia === -1) ia = SUBJECT_ORDER.length - CURIO_SUBJECTS.length;
+    if (ib === -1) ib = SUBJECT_ORDER.length - CURIO_SUBJECTS.length;
+    return ia - ib || counts[b] - counts[a];
+  });
   $("subjects").innerHTML = ["All", NEW_ARRIVALS].concat(names).map(function(n){
     return '<button type="button" data-subject="' + esc(n) + '" class="' + (n === subject && !savedOnly ? "active" : "") + '">' +
       esc(n === "All" ? "All books" : subjectLabel(n)) + ' <span class="n">(' +
