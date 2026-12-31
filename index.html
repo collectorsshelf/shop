@@ -3047,10 +3047,37 @@ function currentEnquiryBook(){
     if (BOOKS[i].code === f.dataset.code) return BOOKS[i];
   return null;
 }
+// Addy binds its address fields once, when its script loads, by
+// CSS class (addy-line1, addy-2-line1, ...). The saved-list field
+// is in the page from the start, so it binds then; the enquiry
+// field is built fresh inside the book view each time a book
+// opens, after Addy has loaded, so it never bound and typing an
+// address showed no options (Leroy's test, 1 Jan 2027). Re-run
+// Addy's own initAddyByCss when the enquiry form is revealed.
+// The saved field's class is lifted for that one call so it is
+// not bound a second time, then put straight back. Each rebuilt
+// enquiry field is bound once (dataset flag); if Addy's script
+// has not loaded yet, its onload below calls this again.
+function initEnquiryAddy(){
+  var el = $("enquiryDelivery");
+  if (!el || el.dataset.addyBound) return;
+  if (typeof window.initAddyByCss !== "function") return;
+  var saved = $("savedDelivery");
+  var lifted = !!(saved && saved.classList.contains("addy-line1"));
+  if (lifted) saved.classList.remove("addy-line1");
+  try {
+    window.initAddyByCss();
+    el.dataset.addyBound = "1";
+  } finally {
+    if (lifted) saved.classList.add("addy-line1");
+  }
+}
+window.initEnquiryAddy = initEnquiryAddy;
 function revealEnquiryForm(focusIt){
   var f = $("enquiryForm");
   if (!f) return;
   f.hidden = false;
+  initEnquiryAddy();
   document.querySelectorAll(".modal-actions [data-enquire]").forEach(function(btn){
     btn.setAttribute("aria-expanded", "true");
   });
@@ -5116,6 +5143,6 @@ $("wantCopy").addEventListener("click", function(){
   setTimeout(function(){ BOOKS.forEach(searchIndex); }, 50);
 })();
 </script>
-<script src="https://www.addysolutions.com/address-lookup/1.6.3/js/addy.min.js?nzKey=332cee44bfee4ca08ba73b8a1ff08b83&country=nz&loadcss=true" async defer></script>
+<script src="https://www.addysolutions.com/address-lookup/1.6.3/js/addy.min.js?nzKey=332cee44bfee4ca08ba73b8a1ff08b83&country=nz&loadcss=true" async defer onload="window.initEnquiryAddy&&window.initEnquiryAddy()"></script>
 </body>
 </html>
