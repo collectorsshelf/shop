@@ -2043,6 +2043,103 @@ function isSold(b){ return SOLD_CODES.indexOf(b.code) !== -1; }
 // everything the buyer saved, curios included.
 var CURIO_SUBJECTS = ["Collectibles", "Hobbies", "DVDs & media"];
 function isCurio(b){ return CURIO_SUBJECTS.indexOf(b.subject) !== -1; }
+// Multi-subject books (Leroy, 1 Jan 2027): some books genuinely
+// belong in two subjects — a family history is also local history,
+// a school history sits in Local history and Family history (there
+// is no school category; not enough school books for one), a
+// place-specific Maori, military or biography title is local too.
+// One copy, one record: the book shows under both subject chips
+// and counts in both, exactly as a book spanning two areas does.
+// Nothing is announced to buyers; the second subject simply shows
+// on the card and in the book view. To tag another book, add its
+// code here with its second subject.
+var SECONDARY_SUBJECTS = {
+  "NB2026122102": ["Local history"],
+  "NB2026122103": ["Local history"],
+  "NB2026122105": ["Local history"],
+  "NB2026122106": ["Local history"],
+  "PR101": ["Family history"],
+  "PR109 (1)": ["Biography"],
+  "PR112 (1)": ["Family history"],
+  "PR124": ["Family history"],
+  "PR126": ["Family history"],
+  "PR134": ["Family history"],
+  "PR140": ["Biography"],
+  "PR147": ["Biography"],
+  "PR174": ["Biography"],
+  "PR183": ["Biography"],
+  "PR199": ["Family history"],
+  "PR2026121902": ["Family history"],
+  "PR2026121907": ["Local history"],
+  "PR2026121913": ["Local history"],
+  "PR205": ["Family history"],
+  "PR211": ["Local history"],
+  "PR235": ["Family history"],
+  "PR249": ["Biography"],
+  "PR25": ["Family history"],
+  "PR264": ["Local history"],
+  "PR274": ["Family history"],
+  "PR293": ["Biography"],
+  "PR295": ["Family history"],
+  "PR317": ["Local history"],
+  "PR326": ["Military"],
+  "PR33": ["Family history"],
+  "PR360178497": ["Maori"],
+  "PR360178499": ["Maori"],
+  "PR360178517": ["Family history"],
+  "PR360178518": ["Family history"],
+  "PR360178532": ["Military"],
+  "PR362": ["Family history"],
+  "PR366": ["Maori"],
+  "PR395": ["Local history"],
+  "PR408": ["Family history"],
+  "PR465": ["Maori"],
+  "PR472": ["Biography"],
+  "PR551": ["Biography"],
+  "PR552": ["Biography"],
+  "PR561157446": ["Local history"],
+  "PR561157458": ["Family history"],
+  "PR582": ["Local history"],
+  "PR586": ["Maori"],
+  "PR597": ["Local history"],
+  "PR632": ["Maori"],
+  "PR638": ["Family history"],
+  "PR642 (1)": ["Maori"],
+  "PR646": ["Family history"],
+  "PR653 (1)": ["Local history"],
+  "PR660": ["Local history"],
+  "PR669": ["Military"],
+  "PR684": ["Local history"],
+  "PR688": ["Local history"],
+  "PR690": ["Family history"],
+  "PR707": ["Local history"],
+  "PR710": ["Family history"],
+  "PR717": ["Maori"],
+  "PR722": ["Family history"],
+  "PR736": ["Family history"],
+  "PR738": ["Local history"],
+  "PR739": ["Local history"],
+  "PR743": ["Family history"],
+  "PR748": ["Local history"],
+  "PR753": ["Local history"],
+  "PR755": ["Local history"],
+  "PR760": ["Local history"],
+  "PR761": ["Local history"],
+  "PR767": ["Family history"],
+  "PR77": ["Biography"],
+  "PR802": ["Family history"],
+  "RB2026122001": ["Family history"]
+};
+function subjectsFor(b){
+  var extra = SECONDARY_SUBJECTS[b.code] || [];
+  return [b.subject].concat(extra.filter(function(n){
+    return n !== b.subject;
+  }));
+}
+function inSubject(b, name){ return subjectsFor(b).indexOf(name) !== -1; }
+function subjectNames(b){
+  return subjectsFor(b).map(subjectLabel).join(" \u00b7 ");
+}
 // Front covers photographed by Leroy on 29 Dec 2026 for the three
 // books whose Trade Me sets had no cover photo. Compressed
 // mobile copies (900px, JPEG 80) embedded so they load with the
@@ -2792,7 +2889,7 @@ var AREA_OVERRIDES = {
   "PR302": ["Southland", "Fiordland"]   // Wallace & Fiord Counties
 };
 function areasFor(b){
-  if (b.subject !== LOCAL_HISTORY) return [];
+  if (!inSubject(b, LOCAL_HISTORY)) return [];
   if (b._areas) return b._areas;
   var hits = AREA_OVERRIDES[b.code];
   if (!hits){
@@ -3219,7 +3316,7 @@ function coverHtml(b, label, eager){
   // cropped off the sides.
   var cover = coverFor(b);
   var placeholder = '<div class="initials">' + esc(initials(b.title)) + '</div><div class="rule"></div>' +
-    '<div class="ct">' + esc(subjectLabel(b.subject)) + '</div><div class="code">' + esc(displayCode(b)) + "</div>" +
+    '<div class="ct">' + esc(subjectNames(b)) + '</div><div class="code">' + esc(displayCode(b)) + "</div>" +
     (label ? '<span class="sr-only">' + esc(label) + "</span>" : "");
   if (cover) return '<span class="cover-placeholder" aria-hidden="true">' +
     placeholder + '</span><img src="' + cover + '" alt="' + leadLabel(b) +
@@ -3238,7 +3335,7 @@ function card(b, inDescSection, eager){
       coverHtml(b, null, eager) + "</button>" +
     '<button type="button" class="title" data-open="' + esc(b.code) + '" aria-label="' + esc(label) + '">' +
       esc(b.title) + "</button>" +
-    '<div class="meta">' + esc(subjectLabel(b.subject)) +
+    '<div class="meta">' + esc(subjectNames(b)) +
       (areasFor(b).length ? " · " + esc(areasFor(b).join(" / ")) : "") +
       (sold ? " · Sold" : b.stock === 1 ? " · One copy only" : " · Stock: " + b.stock) + " · " + esc(displayCode(b)) + "</div>" +
     matchNote(b, inDescSection) +
@@ -3395,7 +3492,7 @@ function searchIndex(b){
     // not make every Taranaki book a Whanganui book, or every
     // local history book an "island" book. Single-place areas
     // (Auckland, Otago, Canterbury) join to themselves.
-    meta: normText((sold ? "" : b.subject + " " +
+    meta: normText((sold ? "" : subjectsFor(b).join(" ") + " " +
       areas.map(function(a){ return normText(a).replace(/ /g, ""); }).join(" ") + " " +
       areas.map(function(a){ return normText(islandFor(a)).replace(/ /g, ""); }).join(" ") +
       " ") + b.code + " " + displayCode(b)),
@@ -3825,7 +3922,7 @@ function applyView(){
     // saved list. "With photos" refines either way.
     if (q) return true;
     return (subject === "All" || (subject === NEW_ARRIVALS
-      ? isNewArrival(b) : b.subject === subject)) &&
+      ? isNewArrival(b) : inSubject(b, subject))) &&
       inArea(b);
   });
   if (!q && subject === NEW_ARRIVALS && !savedOnly){
@@ -3951,7 +4048,9 @@ function buildSubjects(){
   var counts = {}, availableBooks = 0, newArrivals = 0;
   BOOKS.forEach(function(b){
     if (isSold(b)) return;
-    counts[b.subject] = (counts[b.subject] || 0) + 1;
+    subjectsFor(b).forEach(function(n){
+      counts[n] = (counts[n] || 0) + 1;
+    });
     if (!isCurio(b)) availableBooks++;
     if (isNewArrival(b) && !isCurio(b)) newArrivals++;
   });
@@ -3996,7 +4095,7 @@ function buildAreas(){
   if (subject !== LOCAL_HISTORY || savedOnly){ panel.hidden = true; panel.innerHTML = ""; return; }
   var counts = {}, total = 0;
   BOOKS.forEach(function(b){
-    if (b.subject !== LOCAL_HISTORY || isSold(b)) return;
+    if (!inSubject(b, LOCAL_HISTORY) || isSold(b)) return;
     total++;
     areasFor(b).forEach(function(a){ counts[a] = (counts[a] || 0) + 1; });
   });
@@ -4042,7 +4141,9 @@ function openBook(code, fromHistory, keepHistory, showEnquiry){
     : '<div class="cover">' + coverHtml(b) + "</div>";
   $("modalBody").innerHTML = gallery +
     '<div class="modal-details"><h3 id="modalTitle">' + esc(b.title) + "</h3>" +
-    '<p><span class="badge">' + esc(subjectLabel(b.subject)) + "</span>" +
+    '<p>' + subjectsFor(b).map(function(n){
+        return '<span class="badge">' + esc(subjectLabel(n)) + "</span>";
+      }).join("") +
       areasFor(b).map(function(a){
         return '<span class="badge area-badge">' + esc(a) + "</span>";
       }).join("") +
@@ -4847,8 +4948,10 @@ var joinSending = false, joinSentBody = "";
 function joinSubjectNames(){
   var counts = {};
   BOOKS.forEach(function(b){
-    if (!(b.subject in counts)) counts[b.subject] = 0;
-    if (!isSold(b)) counts[b.subject]++;
+    subjectsFor(b).forEach(function(n){
+      if (!(n in counts)) counts[n] = 0;
+      if (!isSold(b)) counts[n]++;
+    });
   });
   return Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; });
 }
@@ -5166,7 +5269,9 @@ $("wantCopy").addEventListener("click", function(){
 
 (function init(){
   var subjects = {};
-  BOOKS.forEach(function(b){ subjects[b.subject] = true; });
+  BOOKS.forEach(function(b){
+    subjectsFor(b).forEach(function(n){ subjects[n] = true; });
+  });
   $("stats").innerHTML =
     '<span class="stat"><b>' + BOOKS.filter(function(b){ return !isSold(b); }).length +
       "</b> items in stock</span>" +
