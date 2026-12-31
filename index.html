@@ -3878,6 +3878,77 @@ function matchNote(b, inDescSection){
 // other strong shelves show early, every subject appears in
 // the first page, and within a subject books stay in title
 // order. Deterministic — the same shelf every visit.
+// Shelf order within a subject (Leroy, 1 Jan 2027): books whose
+// main subject this is come first; crossover books tagged into
+// the subject (see SECONDARY_SUBJECTS) follow after, however
+// popular — the gold originals lead their own shelf. Within
+// each group, order is by recent Trade Me interest where we
+// have it, with scarce/signed gold sprinkled in, and prices
+// mixed so the shelf never opens dearest-first or cheapest-
+// first. POPULARITY is [views, watchers] summed from the
+// nightly top-titles snapshots 15-31 Dec 2026
+// (~/workspace/goals/trade-me-listing-views-monitoring/
+// hidden_files/snapshot-*.json); those snapshots name only
+// each night's top titles, so most books have no figure and
+// score on scarcity alone — refresh this map as fuller
+// watcher data is gathered, do not invent figures.
+var POPULARITY = {
+  "PR360178497": [149, 19], "PR2026121913": [48, 6],
+  "PR360178520": [47, 2], "PR561157446": [44, 4],
+  "PR2026121911": [41, 6], "PR463 (1)": [38, 2],
+  "PR2026121908": [32, 6], "PR824": [27, 2],
+  "PR360178518": [27, 1], "PR709": [18, 2],
+  "PR112 (1)": [18, 2], "PR680": [14, 2],
+  "PR582": [14, 2], "PR2026121806": [14, 1],
+  "PR821 (1)": [13, 3], "PR534 (1)": [11, 4],
+  "PR360178498": [11, 0], "PR2026121804": [9, 1],
+  "PR774": [9, 1], "PR360178509": [7, 1],
+  "PR805": [7, 0], "PR360178515": [4, 0]
+};
+function shelfScore(b){
+  var pop = POPULARITY[b.code] || [0, 0];
+  var score = pop[0] + pop[1] * 15;
+  var t = b.title.toUpperCase();
+  if (/SCARCE|RARE/.test(t)) score += 18;
+  if (/SIGNED/.test(t)) score += 12;
+  if (/1ST EDITION|FIRST EDITION/.test(t)) score += 8;
+  if (b.price >= 99) score += 10;
+  else if (b.price >= 69) score += 5;
+  return score;
+}
+// Mix price bands through a scored list: never three dear
+// books or three cheap books in a row when a different band
+// is waiting within the next few places.
+function mixPrices(list){
+  function band(b){ return b.price >= 69 ? 2 : (b.price <= 29 ? 0 : 1); }
+  var out = [], rest = list.slice();
+  while (rest.length){
+    var pick = 0;
+    if (out.length >= 2){
+      var b1 = band(out[out.length - 1]), b2 = band(out[out.length - 2]);
+      if (b1 === b2 && band(rest[0]) === b1){
+        for (var i = 1; i < Math.min(rest.length, 7); i++){
+          if (band(rest[i]) !== b1){ pick = i; break; }
+        }
+      }
+    }
+    out.push(rest.splice(pick, 1)[0]);
+  }
+  return out;
+}
+function sortSubjectView(list, name){
+  var main = [], cross = [];
+  list.forEach(function(b){
+    (b.subject === name ? main : cross).push(b);
+  });
+  function ranked(group){
+    return mixPrices(group.slice().sort(function(a, b){
+      return shelfScore(b) - shelfScore(a) ||
+        a.title.localeCompare(b.title);
+    }));
+  }
+  return ranked(main).concat(ranked(cross));
+}
 function representativeMix(list){
   var groups = {}, order = [];
   list.forEach(function(b){
@@ -3886,6 +3957,7 @@ function representativeMix(list){
   });
   // Largest shelf first breaks ties, so Local history leads.
   order.sort(function(a, b){ return groups[b].length - groups[a].length; });
+  order.forEach(function(s){ groups[s] = sortSubjectView(groups[s], s); });
   var total = list.length, credit = {}, taken = {}, out = [];
   order.forEach(function(s){ credit[s] = 0; taken[s] = 0; });
   while (out.length < total){
@@ -3933,6 +4005,10 @@ function applyView(){
     });
   } else if (!q && subject === "All" && !savedOnly){
     view = representativeMix(view);
+  } else if (!q && !savedOnly){
+    // A subject shelf (Local history area views included):
+    // main-subject books first, crossovers after.
+    view = sortSubjectView(view, subject);
   }
   descView = [];
   if (q){
