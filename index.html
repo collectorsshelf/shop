@@ -3073,6 +3073,54 @@ function initEnquiryAddy(){
   }
 }
 window.initEnquiryAddy = initEnquiryAddy;
+// Addy is built for separate line/suburb/city/postcode fields:
+// with our single delivery box it fills only the street line on
+// selection, so tapping "24 George Street, Blenheim 7201" left
+// the box looking unchanged (Leroy's test, 1 Jan 2027). Capture
+// the tapped suggestion (ul.nc_list li.nc_item) and paste its
+// full text into the box, re-applying briefly to override
+// Addy's own async street-only fill. Addy's click still runs,
+// so the selection still counts on the free plan.
+var lastAddyField = null;
+document.addEventListener("focusin", function(e){
+  if (e.target.id === "enquiryDelivery" ||
+      e.target.id === "savedDelivery") lastAddyField = e.target;
+});
+function pasteAddySelection(item){
+  var field = (document.activeElement &&
+      (document.activeElement.id === "enquiryDelivery" ||
+       document.activeElement.id === "savedDelivery"))
+    ? document.activeElement : lastAddyField;
+  if (!field || !document.contains(field)) return;
+  var full = item.textContent.replace(/\s+/g, " ").trim();
+  if (!full) return;
+  var typed = field.value;
+  [0, 150, 600, 1200].forEach(function(ms){
+    setTimeout(function(){
+      if (!document.contains(field)) return;
+      // Only override the typed text or Addy's street-only
+      // fill, never anything the buyer typed afterwards.
+      if (field.value !== typed && field.value !== full &&
+          full.indexOf(field.value) !== 0) return;
+      if (field.value !== full){
+        field.value = full;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }, ms);
+  });
+}
+document.addEventListener("pointerdown", function(e){
+  var item = e.target.closest && e.target.closest("li.nc_item");
+  if (item) pasteAddySelection(item);
+}, true);
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Enter") return;
+  if (e.target.id !== "enquiryDelivery" &&
+      e.target.id !== "savedDelivery") return;
+  var item = document.querySelector("li.nc_item.nc_hover");
+  if (item) pasteAddySelection(item);
+}, true);
 function revealEnquiryForm(focusIt){
   var f = $("enquiryForm");
   if (!f) return;
