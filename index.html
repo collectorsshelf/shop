@@ -811,7 +811,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
 <body class="recommended">
 
 <div class="announce"><strong>Free NZ shipping on orders of $150 and above</strong> ·
-  Combined shipping $1 per extra book · Christchurch pickup ·
+  Combined shipping $1 per extra similar-size book · Christchurch pickup ·
   <button type="button" class="linklike" data-want-general>Looking for a book?</button> ·
   <a href="#bookList">Join our book list</a></div>
 
@@ -820,7 +820,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
   <h1>The Collector’s Shelf</h1>
   <p class="sub"><span class="sub-line">Hand-selected Books on NZ History, </span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></p>
   <p class="note"><strong>Enquire on any book.</strong> Standard book $8 urban / $12 rural;
-  larger books quoted on enquiry. We can combine shipping on up to five books, at $1 extra per additional book, and shipping is free on orders of $150 and above. We will calculate the shipping once the selections are made. Remote and offshore-island addresses (such as
+  larger books quoted on enquiry. We can combine shipping on up to five books, at $1 extra per additional book of a similar size, and shipping is free on orders of $150 and above. Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made. Remote and offshore-island addresses (such as
   Great Barrier Island) may incur an additional delivery charge, confirmed before
   you pay. Christchurch pickup welcome.</p>
   <p class="note"><strong>Looking for a book?</strong> If it isn’t on the shelf,
@@ -924,7 +924,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
       <div><h3>1. Enquire on the book</h3>
         <p>Click or tap <em>Enquire</em> on any book and a short form opens with the title, code and price already filled in. Add your name and email, tap <em>Send enquiry</em>, and it comes to us. If this page can’t send it directly, a ready-to-send email appears instead — just press Send there. We reply to your email address to confirm availability and the total. Most titles are one copy only, so first in gets it — saving a book does not hold it. Sold books don’t clutter the shelves below, but search a title and a sold copy still shows, marked <strong>SOLD</strong> — click or tap <em>Want another copy?</em>, leave your name and email, and we’ll watch for another for you.</p></div>
       <div><h3>2. Shipping &amp; pickup</h3>
-        <p>Prices are in NZD. A standard book is $8 urban / $12 rural, and larger books are quoted on enquiry. We can combine shipping on up to five books, at $1 extra per additional book, and shipping is free on orders of $150 and above. We will calculate the shipping once the selections are made. Christchurch pickup is welcome.</p>
+        <p>Prices are in NZD. A standard book is $8 urban / $12 rural, and larger books are quoted on enquiry. We can combine shipping on up to five books, at $1 extra per additional book of a similar size, and shipping is free on orders of $150 and above. Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made. Christchurch pickup is welcome.</p>
         <p>Those rates cover standard urban and rural addresses. A few remote and offshore-island addresses — Great Barrier Island, Stewart Island, the Chatham Islands and the like — sit outside them and may carry an additional delivery charge. If that applies to you, we’ll confirm the exact shipping total in our reply, before you pay anything. On orders of $150 and above the free shipping covers the standard delivery; any remote-area charge is additional.</p></div>
       <div><h3>3. Christchurch pickup</h3>
         <p>Local buyers are welcome to pick up in Christchurch — choose pickup in your enquiry and we’ll arrange a time.</p></div>
@@ -1005,7 +1005,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
   <span class="foot-sub"><span class="sub-line">Hand-selected Books on NZ History, </span><span class="sub-line">Interesting Subjects &amp; Vintage Collectibles</span></span>
   Prices NZD<br>
   Standard book $8 urban / $12 rural, larger books quoted on enquiry<br>
-  We can combine shipping on up to five books, at $1 extra per additional book, and shipping is free on orders of $150 and above. We will calculate the shipping once the selections are made.<br>
+  We can combine shipping on up to five books, at $1 extra per additional book of a similar size, and shipping is free on orders of $150 and above. Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made.<br>
   Remote / offshore-island addresses may incur an additional delivery charge, confirmed before payment<br>
   Christchurch pickup welcome<br>
   Enquiries: hello@collectorsshelf.co.nz — or tap <em>Enquire</em> on any book<br>
@@ -2940,8 +2940,8 @@ function enquiryFormHtml(b){
     "</div>" +
     (sold ? "" :
       '<p class="enquiry-shipping">Shipping: a standard book is $8 urban / $12 rural. ' +
-        "We can combine shipping on up to five books, at $1 extra per additional book, and shipping is free on orders of $150 and above. " +
-        "We will calculate the shipping once the selections are made. Larger, remote or offshore-island delivery " +
+        "We can combine shipping on up to five books, at $1 extra per additional book of a similar size, and shipping is free on orders of $150 and above. " +
+        "Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made. Larger, remote or offshore-island delivery " +
         "is quoted on enquiry. Christchurch pickup welcome.</p>") +
     '<div class="enquiry-actions">' +
       '<button class="btn" id="enquirySend" type="submit">' +
@@ -3062,7 +3062,7 @@ function savedEnquiryDetails(name, email, delivery){
   var body = "Hi, I'm interested in these saved items:\n\n" +
     lines.join("\n") + "\n\n" + subtotalLine + discountClaimLine() +
     "\n\nPlease confirm availability and the total including combined shipping " +
-    "(standard book $8 urban / $12 rural; combined shipping on up to five books at $1 extra per additional book; " +
+    "(standard book $8 urban / $12 rural; combined shipping on up to five books at $1 extra per additional book of a similar size, charged on the largest book first; " +
     "shipping free on orders of $150 and above; larger books quoted on enquiry; remote or offshore-island " +
     "addresses may incur an additional delivery charge), or pickup details " +
     "if I collect in Christchurch." +
@@ -3912,8 +3912,8 @@ function openBook(code, fromHistory, keepHistory, showEnquiry){
         "copy, tap <em>Want another copy?</em> below and we will put you on the want list.</p>"
       : (ph ? "<p>" : "<p>Photos to come. ") +
         "Standard book $8 urban / $12 rural; larger books quoted on enquiry. " +
-        "We can combine shipping on up to five books, at $1 extra per additional book, and shipping is free on orders of $150 and above. " +
-        "We will calculate the shipping once the selections are made. " +
+        "We can combine shipping on up to five books, at $1 extra per additional book of a similar size, and shipping is free on orders of $150 and above. " +
+        "Shipping is charged on the largest book first, and we will calculate the shipping once the selections are made. " +
         "Remote and offshore-island addresses (such as Great Barrier Island) may incur " +
         "an additional delivery charge, confirmed before you pay. " +
         "Christchurch pickup welcome.</p>") +
@@ -5037,7 +5037,7 @@ $("wantCopy").addEventListener("click", function(){
     '<span class="stat"><b>' + BOOKS.filter(function(b){ return !isSold(b); }).length +
       "</b> items in stock</span>" +
     '<span class="stat"><b>' + Object.keys(subjects).length + "</b> subjects</span>" +
-    '<span class="stat"><b>Free NZ shipping</b> on orders of $150 and above · Combined shipping $1 per extra book · Christchurch pickup</span>';
+    '<span class="stat"><b>Free NZ shipping</b> on orders of $150 and above · Combined shipping $1 per extra similar-size book · Christchurch pickup</span>';
   // Matches the Books-with-photos view this button opens from
   // All books: available books with photos, curios excluded.
   $("photosCount").textContent = BOOKS.filter(function(b){
