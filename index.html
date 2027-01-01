@@ -997,7 +997,7 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
         <div><label for="savedPhone">Phone (optional)</label>
           <input id="savedPhone" type="tel" autocomplete="tel" placeholder="For courier queries"></div>
         <fieldset class="wide receive-choice"><legend><strong>How would you like to receive them?</strong></legend>
-          <label><input type="radio" name="savedReceive" value="Post to me" checked> Post to me</label>
+          <label><input type="radio" name="savedReceive" value="Courier to me" checked> Courier to me</label>
           <label><input type="radio" name="savedReceive" value="Pickup from central Christchurch"> Pickup from central Christchurch</label></fieldset>
         <div class="wide" id="savedDeliveryWrap"><label for="savedDelivery">Delivery address including postcode</label>
           <input id="savedDelivery" name="savedDelivery" class="addy-line1" type="text" autocomplete="street-address" placeholder="e.g. 12 Example Street, Christchurch 8011"></div>
@@ -3187,7 +3187,7 @@ function enquiryFormHtml(b){
           'placeholder="For courier queries" value="' + esc(phone) + '"></div>' +
       (sold ? "" :
         '<fieldset class="wide receive-choice"><legend><strong>How would you like to receive it?</strong></legend>' +
-          '<label><input type="radio" name="enquiryReceive" value="Post to me"' + (choice !== "Christchurch pickup" ? " checked" : "") + '> Post to me</label>' +
+          '<label><input type="radio" name="enquiryReceive" value="Courier to me"' + (choice !== "Christchurch pickup" ? " checked" : "") + '> Courier to me</label>' +
           '<label><input type="radio" name="enquiryReceive" value="Pickup from central Christchurch"' + (choice === "Christchurch pickup" ? " checked" : "") + '> Pickup from central Christchurch</label></fieldset>' +
         '<div id="enquiryDeliveryWrap"' +
           (choice === "Christchurch pickup" ? " hidden" : "") +
@@ -3417,7 +3417,7 @@ function savedEnquiryDetails(name, email, delivery, phone, receive){
     "\n\nMy name: " + plainAscii(name || "") +
     "\nMy email: " + (email || "") +
     (phone ? "\nMy phone: " + plainAscii(phone) : "") +
-    "\nHow I would like to receive them: " + plainAscii(receive || "Post to me") +
+    "\nHow I would like to receive them: " + plainAscii(receive || "Courier to me") +
     (delivery ? "\nMy delivery address including postcode: " + plainAscii(delivery) : "");
   return {
     subject: "My saved list - The Collector's Shelf (" +
@@ -4836,7 +4836,7 @@ function savedFormValues(){
   return {
     name: $("savedName").value.trim(),
     email: $("savedEmail").value.trim(),
-    receive: document.querySelector('input[name="savedReceive"]:checked') ? document.querySelector('input[name="savedReceive"]:checked').value : "Post to me",
+    receive: document.querySelector('input[name="savedReceive"]:checked') ? document.querySelector('input[name="savedReceive"]:checked').value : "Courier to me",
     delivery: document.querySelector('input[name="savedReceive"]:checked') && document.querySelector('input[name="savedReceive"]:checked').value.indexOf("Pickup")===0 ? "" : $("savedDelivery").value.trim(),
     phone: $("savedPhone") ? $("savedPhone").value.trim() : ""
   };
