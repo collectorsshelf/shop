@@ -7,7 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#343a37">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Collector's Shelf">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>The Collector’s Shelf — Hand-selected Books on NZ History, Interesting Subjects &amp; Vintage Collectibles</title>
 <meta name="description" content="The Collector’s Shelf, Christchurch — hand-selected books on NZ history, interesting subjects and vintage collectibles. Enquire by email; free NZ shipping on orders of $150 and above.">
 <meta property="og:title" content="The Collector’s Shelf">
@@ -661,6 +668,28 @@ footer .linklike{color:var(--gold)}
 @media (prefers-color-scheme:dark){footer .linklike{color:var(--gold-bright)}}
 @media (max-width:560px){.enquiry-grid{grid-template-columns:1fr}}
 
+/* Add to home screen (1 Jan 2027, Malcolm's suggestion):
+   a one-time mobile shortcut prompt. It shows once, and is
+   removed for good once added or dismissed (see the install
+   script near the end). Mobile widths only — desktop layout
+   and the locked mobile layout are otherwise untouched. */
+.install-prompt{position:fixed;left:.75rem;right:.75rem;
+  bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:40;
+  display:flex;gap:.8rem;align-items:center;
+  background:var(--header-bg);color:var(--header-ink);
+  border:1px solid var(--gold);border-radius:12px;
+  padding:.8rem .9rem;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.install-prompt[hidden]{display:none}
+.install-prompt img{width:48px;height:48px;border-radius:10px;flex:none}
+.install-prompt p{margin:0;line-height:1.4;font-size:1.02rem}
+.install-prompt .install-actions{display:flex;gap:.45rem;flex:none}
+.install-prompt button{min-height:2.75rem;border-radius:8px;
+  padding:.45rem .8rem;font-weight:700}
+.install-prompt .install-add{background:var(--gold);color:#343a37;
+  border:1px solid var(--gold)}
+.install-prompt .install-dismiss{background:transparent;
+  color:var(--header-ink);border:1px solid var(--header-muted)}
+@media (min-width:701px){.install-prompt{display:none}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
   clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* Looking for a book? (30 Dec 2026): back to the old way.
@@ -1136,6 +1165,19 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
   </div>
 </div>
 
+<!-- Add to home screen prompt: built by the script below,
+     shown once on mobile, removed after add/dismiss. -->
+<div id="installPrompt" class="install-prompt" hidden role="region"
+  aria-label="Add The Collector's Shelf to your home screen">
+  <img src="icon-192.png" alt="" width="48" height="48">
+  <p id="installPromptText">Add The Collector’s Shelf to your
+    home screen for one-tap browsing.</p>
+  <div class="install-actions">
+    <button type="button" class="install-add" id="installAdd">Add</button>
+    <button type="button" class="install-dismiss" id="installDismiss"
+      aria-label="Dismiss">Not now</button>
+  </div>
+</div>
 <script>
 // The Collector’s Shelf prototype — original code, built for Leroy Parker, Dec 2026.
 // Catalogue data embedded from the master stock list (25 Dec 2026).
@@ -3099,6 +3141,7 @@ function enquiryFormHtml(b){
   var delivery = draft ? draft.delivery : "";
   var phone = draft ? (draft.phone || "") : "";
   var message = draft ? draft.message : "";
+  var question = draft ? (draft.question || "") : "";
   function opt(v, label){
     return '<option value="' + v + '"' + (choice === v ? " selected" : "") +
       ">" + label + "</option>";
@@ -3122,8 +3165,10 @@ function enquiryFormHtml(b){
     "<p>" + (sold
       ? "This copy has sold. Leave your name and email and we’ll watch " +
         "for another copy for you."
-      : "We’ll reply to your email address to confirm " +
-        "availability and the total.") + "</p>" +
+      : "Ask a question about this " + (isCurio(b) ? "item" : "book") +
+        ", or enquire to buy it — either way we’ll reply to " +
+        "your email address. Asking a question doesn’t commit " +
+        "you to buying.") + "</p>" +
     '<div class="enquiry-grid">' +
       '<div><label for="enquiryName">Your name</label>' +
         '<input id="enquiryName" type="text" autocomplete="name" ' +
@@ -3147,6 +3192,11 @@ function enquiryFormHtml(b){
           '<input id="enquiryDelivery" name="enquiryDelivery" class="addy-2-line1" type="text" autocomplete="street-address" ' +
             'placeholder="e.g. 12 Example Street, Christchurch 8011" value="' +
             esc(delivery) + '"></div>') +
+      '<div class="wide"><label for="enquiryQuestion">Question about this ' +
+        (isCurio(b) ? "item" : "book") + ' (optional)</label>' +
+        '<textarea id="enquiryQuestion" rows="2" ' +
+          'placeholder="e.g. What condition is it in? Which edition? Any names inside?">' +
+          esc(question) + "</textarea></div>" +
       '<div class="wide"><label for="enquiryMessage">Your message (optional)</label>' +
         '<textarea id="enquiryMessage" rows="3" ' +
           'placeholder="Write your message here">' + esc(message) +
@@ -3181,7 +3231,10 @@ function bookEnquiryDetails(b, v){
     "\nCode: " + displayCode(b) +
     (sold ? "" : "\nPrice shown: " + money(b.price)) +
     (sold ? "" : discountClaimLine()) +
-    (v.message ? "\n\n" + plainAscii(v.message) : "") +
+    (v.question ? "\n\nQuestion about this " +
+      (isCurio(b) ? "item" : "book") + ":\n" + plainAscii(v.question) : "") +
+    (v.message ? "\n\n" + (v.question ? "Message:\n" : "") +
+      plainAscii(v.message) : "") +
     (sold ? "" :
       "\n\nDelivery or pickup: " + v.choice +
       (v.delivery ? "\nDelivery address including postcode: " + plainAscii(v.delivery) : "")) +
@@ -3197,6 +3250,7 @@ function enquiryFormValues(){
     choice: $("enquiryChoice") ? $("enquiryChoice").value : "",
     delivery: $("enquiryDelivery") ? $("enquiryDelivery").value.trim() : "",
     phone: $("enquiryPhone") ? $("enquiryPhone").value.trim() : "",
+    question: $("enquiryQuestion") ? $("enquiryQuestion").value.trim() : "",
     message: $("enquiryMessage").value.trim()
   };
 }
@@ -4914,7 +4968,7 @@ document.addEventListener("input", function(e){
   if (b){
     var v = enquiryFormValues();
     enquiryDraft = { code: b.code, name: v.name, email: v.email,
-      choice: v.choice, delivery: v.delivery, phone: v.phone, message: v.message };
+      choice: v.choice, delivery: v.delivery, phone: v.phone, question: v.question, message: v.message };
   }
   enquiryRearm();
 });
@@ -4926,7 +4980,7 @@ document.addEventListener("change", function(e){
   if (b){
     var v = enquiryFormValues();
     enquiryDraft = { code: b.code, name: v.name, email: v.email,
-      choice: v.choice, delivery: v.delivery, phone: v.phone, message: v.message };
+      choice: v.choice, delivery: v.delivery, phone: v.phone, question: v.question, message: v.message };
   }
   enquiryRearm();
 });
@@ -4978,6 +5032,7 @@ document.addEventListener("submit", function(e){
     price_shown: sold ? "Sold" : money(b.price),
     discount_code: sold ? "Not applicable" : (claimedCode || "None supplied"),
     phone: v.phone || "Not supplied",
+    question_about_book: v.question || "None supplied",
     delivery_or_pickup: sold ? "Want list - not applicable"
       : v.choice + (v.delivery ? " - " + plainAscii(v.delivery) : ""),
     message: d.body
@@ -5422,6 +5477,70 @@ $("wantCopy").addEventListener("click", function(){
     btn.textContent = "Copy did not work — email " + ENQUIRY_EMAIL;
   });
 });
+
+/* Add to home screen (1 Jan 2027, Malcolm's suggestion):
+   show the shortcut prompt once on a phone, then remove it
+   for good once it is added or dismissed — never nag twice.
+   Chrome/Android hands us beforeinstallprompt for a real
+   one-tap install; iPhone Safari has no such event, so the
+   prompt there explains Share -> Add to Home Screen.
+   Already installed (standalone display) never sees it. */
+(function(){
+  var KEY = "csInstallPrompt"; // "added" | "dismissed"
+  function done(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
+  function seen(){ try { return !!localStorage.getItem(KEY); }
+    catch(e){ return false; } }
+  var standalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (standalone){ done("added"); return; }
+  if (seen()) return;
+  if (!window.matchMedia("(max-width:700px)").matches) return;
+  var box = document.getElementById("installPrompt");
+  var addBtn = document.getElementById("installAdd");
+  var dismissBtn = document.getElementById("installDismiss");
+  var text = document.getElementById("installPromptText");
+  if (!box || !addBtn || !dismissBtn) return;
+  var deferred = null;
+  function hide(){ box.hidden = true; }
+  function show(){ if (!seen()) box.hidden = false; }
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    show();
+  });
+  window.addEventListener("appinstalled", function(){
+    done("added"); deferred = null; hide();
+  });
+  dismissBtn.addEventListener("click", function(){
+    done("dismissed"); hide();
+  });
+  addBtn.addEventListener("click", function(){
+    if (deferred){
+      deferred.prompt();
+      deferred.userChoice.then(function(choice){
+        if (choice && choice.outcome === "accepted") done("added");
+        else done("dismissed");
+        deferred = null; hide();
+      }, function(){ done("dismissed"); hide(); });
+    } else {
+      /* iPhone path: the button acknowledges the instructions. */
+      done("dismissed"); hide();
+    }
+  });
+  /* iPhone/iPad Safari never fires beforeinstallprompt, so
+     show the manual steps there after a short pause. Other
+     browsers without the event stay quiet rather than
+     showing instructions that may not apply. */
+  var ua = window.navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && "ontouchend" in document);
+  if (ios){
+    text.textContent = "Add The Collector’s Shelf to your home " +
+      "screen: tap Share, then “Add to Home Screen”.";
+    addBtn.textContent = "Got it";
+    setTimeout(show, 2500);
+  }
+})();
 
 (function init(){
   var subjects = {};
