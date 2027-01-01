@@ -135,6 +135,9 @@ h2{border-bottom:1px solid var(--line);padding-bottom:.35rem;margin:0 0 .4rem;fo
 .saved-enquiry-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
 .saved-enquiry label{display:block;font-weight:600;margin:0 0 .35rem}
 .saved-enquiry input{width:100%;background:var(--input-bg);margin-bottom:.9rem}
+.receive-choice{display:grid;gap:.5rem;margin-bottom:.9rem}
+.receive-choice label{display:flex;gap:.6rem;align-items:center;border:1px solid var(--gold);border-radius:.5rem;padding:.7rem .8rem;margin:0;cursor:pointer}
+.receive-choice input{width:auto;margin:0}
 .saved-enquiry .wide{grid-column:1/-1}
 .saved-enquiry-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 #savedSendMsg{text-align:left;margin:.55rem 0 0}
@@ -993,8 +996,11 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{
           <input id="savedEmail" type="email" autocomplete="email" placeholder="you@example.co.nz"></div>
         <div><label for="savedPhone">Phone (optional)</label>
           <input id="savedPhone" type="tel" autocomplete="tel" placeholder="For courier queries"></div>
-        <div class="wide"><label for="savedDelivery">Delivery address including postcode, or “pickup”</label>
-          <input id="savedDelivery" name="savedDelivery" class="addy-line1" type="text" autocomplete="street-address" placeholder="e.g. 12 Example Street, Christchurch 8011 — or pickup"></div>
+        <fieldset class="wide receive-choice"><legend><strong>How would you like to receive them?</strong></legend>
+          <label><input type="radio" name="savedReceive" value="Post to me" checked> Post to me</label>
+          <label><input type="radio" name="savedReceive" value="Pickup from central Christchurch"> Pickup from central Christchurch</label></fieldset>
+        <div class="wide" id="savedDeliveryWrap"><label for="savedDelivery">Delivery address including postcode</label>
+          <input id="savedDelivery" name="savedDelivery" class="addy-line1" type="text" autocomplete="street-address" placeholder="e.g. 12 Example Street, Christchurch 8011"></div>
       </div>
       <div class="saved-enquiry-actions">
         <button class="btn" id="savedSend" type="submit">Send enquiry</button>
@@ -3180,12 +3186,9 @@ function enquiryFormHtml(b){
         '<input id="enquiryPhone" type="tel" autocomplete="tel" ' +
           'placeholder="For courier queries" value="' + esc(phone) + '"></div>' +
       (sold ? "" :
-        '<div><label for="enquiryChoice">Delivery or pickup?</label>' +
-          '<select id="enquiryChoice">' +
-            opt("Delivery", "Delivery — quote shipping") +
-            opt("Christchurch pickup", "Christchurch pickup") +
-            opt("Not sure yet", "Not sure yet") +
-          "</select></div>" +
+        '<fieldset class="wide receive-choice"><legend><strong>How would you like to receive it?</strong></legend>' +
+          '<label><input type="radio" name="enquiryReceive" value="Post to me"' + (choice !== "Christchurch pickup" ? " checked" : "") + '> Post to me</label>' +
+          '<label><input type="radio" name="enquiryReceive" value="Pickup from central Christchurch"' + (choice === "Christchurch pickup" ? " checked" : "") + '> Pickup from central Christchurch</label></fieldset>' +
         '<div id="enquiryDeliveryWrap"' +
           (choice === "Christchurch pickup" ? " hidden" : "") +
           '><label for="enquiryDelivery">Delivery address including postcode</label>' +
@@ -3247,8 +3250,8 @@ function enquiryFormValues(){
   return {
     name: $("enquiryName").value.trim(),
     email: $("enquiryEmail").value.trim(),
-    choice: $("enquiryChoice") ? $("enquiryChoice").value : "",
-    delivery: $("enquiryDelivery") ? $("enquiryDelivery").value.trim() : "",
+    choice: document.querySelector('input[name="enquiryReceive"]:checked') ? document.querySelector('input[name="enquiryReceive"]:checked').value : "",
+    delivery: document.querySelector('input[name="enquiryReceive"]:checked') && document.querySelector('input[name="enquiryReceive"]:checked').value.indexOf("Pickup")===0 ? "" : ($("enquiryDelivery") ? $("enquiryDelivery").value.trim() : ""),
     phone: $("enquiryPhone") ? $("enquiryPhone").value.trim() : "",
     question: $("enquiryQuestion") ? $("enquiryQuestion").value.trim() : "",
     message: $("enquiryMessage").value.trim()
@@ -3383,7 +3386,7 @@ function plainAscii(s){
 // per book, then the subtotal before shipping, the discount code
 // if one was noted, and the buyer's name/email for the reply.
 var savedSending = false, savedSentSignature = "";
-function savedEnquiryDetails(name, email, delivery, phone){
+function savedEnquiryDetails(name, email, delivery, phone, receive){
   var byCode = {};
   BOOKS.forEach(function(b){ byCode[b.code] = b; });
   var lines = [], subtotal = 0, unpriced = 0;
@@ -3414,8 +3417,8 @@ function savedEnquiryDetails(name, email, delivery, phone){
     "\n\nMy name: " + plainAscii(name || "") +
     "\nMy email: " + (email || "") +
     (phone ? "\nMy phone: " + plainAscii(phone) : "") +
-    '\nMy delivery address / postcode (or "pickup"): ' +
-    plainAscii(delivery || "");
+    "\nHow I would like to receive them: " + plainAscii(receive || "Post to me") +
+    (delivery ? "\nMy delivery address including postcode: " + plainAscii(delivery) : "");
   return {
     subject: "My saved list - The Collector's Shelf (" +
       lines.length + (lines.length === 1 ? " item" : " items") + ")" +
@@ -4833,7 +4836,8 @@ function savedFormValues(){
   return {
     name: $("savedName").value.trim(),
     email: $("savedEmail").value.trim(),
-    delivery: $("savedDelivery").value.trim(),
+    receive: document.querySelector('input[name="savedReceive"]:checked') ? document.querySelector('input[name="savedReceive"]:checked').value : "Post to me",
+    delivery: document.querySelector('input[name="savedReceive"]:checked') && document.querySelector('input[name="savedReceive"]:checked').value.indexOf("Pickup")===0 ? "" : $("savedDelivery").value.trim(),
     phone: $("savedPhone") ? $("savedPhone").value.trim() : ""
   };
 }
@@ -4866,6 +4870,8 @@ $("savedClose").addEventListener("click", function(){
     }
   });
 });
+document.querySelectorAll('input[name="savedReceive"]').forEach(function(r){r.addEventListener("change",function(){$("savedDeliveryWrap").hidden=r.value.indexOf("Pickup")===0;});});
+document.addEventListener("change",function(e){if(e.target.name==="enquiryReceive"){$("enquiryDeliveryWrap").hidden=e.target.value.indexOf("Pickup")===0;}});
 $("savedEnquiry").addEventListener("submit", function(e){
   e.preventDefault();
   if (savedSending) return;
@@ -4887,7 +4893,7 @@ $("savedEnquiry").addEventListener("submit", function(e){
     focusField($(errors[0][0]));
     return;
   }
-  var d = savedEnquiryDetails(v.name, v.email, v.delivery, v.phone);
+  var d = savedEnquiryDetails(v.name, v.email, v.delivery, v.phone, v.receive);
   if (!d){
     msg.textContent = "There are no available saved books to send just now.";
     return;
@@ -4907,7 +4913,7 @@ $("savedEnquiry").addEventListener("submit", function(e){
     books: d.booksText,
     subtotal: d.subtotalLine,
     discount_code: claimedCode || "None supplied",
-    delivery_or_pickup: v.delivery || "Not supplied",
+    delivery_or_pickup: v.receive + (v.delivery ? " - " + v.delivery : ""),
     phone: v.phone || "Not supplied",
     message: d.body
   }).then(function(){
@@ -4932,7 +4938,7 @@ $("savedEnquiry").addEventListener("submit", function(e){
 });
 $("savedCopy").addEventListener("click", function(){
   var v = savedFormValues();
-  var d = savedEnquiryDetails(v.name, v.email, v.delivery, v.phone);
+  var d = savedEnquiryDetails(v.name, v.email, v.delivery, v.phone, v.receive);
   var btn = $("savedCopy");
   if (!d){
     $("savedSendMsg").textContent = "There are no available saved books to copy just now.";
