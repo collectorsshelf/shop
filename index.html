@@ -2263,7 +2263,7 @@ function leadLabel(b){
 function hasPhotos(b){ return !!PHOTO_SETS[b.code]; }
 // Buyer-facing code: duplicate suffixes in the data (PR370 (1),
 // PR821 (1) and the like) are shown simply as the plain code.
-function displayCode(b){ return b.code.replace(/ \(\d+\)$/, ""); }
+function displayCode(b){ var c=b.code.replace(/ \(\d+\)$/, ""); return c.replace(/^PR(?=\d)/, "CH"); }
 // Display name for a subject: the data value stays "Maori" so
 // search and category matching are unchanged, but buyers see
 // the macron.
